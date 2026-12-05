@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>BettrFG.DeluxUI</AssemblyName>
+    <RootNamespace>BettrFG.DeluxUI</RootNamespace>
+    <Product>$(BettrFGDisplayName)</Product>
+    <Version>$(BettrFGVersion)</Version>
+    <AssemblyVersion>$(BettrFGVersion)</AssemblyVersion>
+    <FileVersion>$(BettrFGVersion)</FileVersion>
+    <InformationalVersion>$(BettrFGVersion)</InformationalVersion>
+    <AssemblyTitle>BettrFG Delux UI</AssemblyTitle>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="assets\delux\*.png" />
+    <EmbeddedResource Include="assets\SourceSans3-Medium.ttf" />
+  </ItemGroup>
+</Project>

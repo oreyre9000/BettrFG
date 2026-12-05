@@ -11,64 +11,73 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using BettrFG.DeluxUI;
 
 namespace BetterFG.Installer;
 
-public sealed partial class installerform : Form
+public sealed partial class installerform : DeluxForm
 {
+    private enum bfgop
+    {
+        Install,
+        Modify,
+        Uninstall
+    }
+
+    private sealed class textholder
+    {
+        private string text = "";
+        public event EventHandler? TextChanged;
+
+        public string Text
+        {
+            get => text;
+            set
+            {
+                text = value;
+                TextChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+    }
+
     private static readonly HttpClient http = new HttpClient();
 
-    private readonly bfgpanel shellPanel;
-    private readonly TextBox gamePathBox;
-    private readonly TextBox logBox;
-    private readonly bfgbutton installButton;
-    private readonly bfgbutton modifyButton;
-    private readonly bfgbutton uninstallButton;
-    private readonly bfgbutton opInstallButton;
-    private readonly Label statusLabel;
-    private readonly Label hubStatusLabel;
-    private readonly Label hubFolderLabel;
-    private readonly ProgressBar progressBar;
-    private readonly ToolTip installTip = new ToolTip();
+    private readonly textholder gamePathBox = new();
+    private readonly DeluxLog logBox;
+    private readonly DeluxButton installButton;
+    private readonly DeluxButton modifyButton;
+    private readonly DeluxButton uninstallButton;
+    private readonly DeluxButton opInstallButton;
+    private readonly DeluxLabel statusLabel;
+    private readonly DeluxLabel hubStatusLabel;
+    private readonly DeluxLabel hubFolderLabel;
+    private readonly DeluxProgress progressBar;
 
-    private readonly Label stepTitleLabel;
-    private readonly bfgbutton steamButton;
-    private readonly bfgbutton epicButton;
-    private readonly bfgbutton browseButton;
-    private readonly bfgbutton openFolderButton;
-    private readonly bfgbutton launchButton;
-    private readonly bfgbutton backButton;
-    private readonly ComboBox versionCombo;
+    private readonly DeluxLabel stepTitleLabel;
+    private readonly DeluxButton steamButton;
+    private readonly DeluxButton epicButton;
+    private readonly DeluxButton browseButton;
+    private readonly DeluxButton openFolderButton;
+    private readonly DeluxButton launchButton;
+    private readonly DeluxButton backButton;
+    private readonly DeluxCombo versionCombo;
     private string? steamPath;
     private string? epicPath;
     private string? lastBrowsedFolder;
-    private readonly List<Control> step1Controls = new();
-    private readonly List<Control> step2Controls = new();
-    private readonly List<Control> step3Controls = new();
-    private readonly List<Control> logControls = new();
+    private readonly List<DeluxWidget> step1Controls = new();
+    private readonly List<DeluxWidget> step2Controls = new();
+    private readonly List<DeluxWidget> step3Controls = new();
+    private readonly List<DeluxWidget> logControls = new();
     private int currentStep = 1;
     private bfgop currentOp;
-
-    private readonly Form fadeOverlay;
-    private readonly System.Windows.Forms.Timer fadeTimer;
-    private readonly Stopwatch fadeClock = new();
-    private int fadePendingStep;
-    private bool fadePhase2;
-    private bool fadeSwap;
-    private bool fadeFull;
-    private const int FadeMs = 1000;
 
     private releaseinfo? latestRelease;
     private releaseinfo? selectedRelease;
     private List<releaseinfo> availableReleases = new();
     private bool releaseCheckRunning;
 
-    private static readonly Bitmap buttonShineTex = LoadBitmap("assets.button_shine_pinkbg.png");
-    private static readonly Bitmap blueButtonShineTex = LoadBitmap("assets.button_shine_bluebg.png");
-    private static readonly Bitmap yellowButtonShineTex = LoadBitmap("assets.button_shine_yellowbg.png");
     private static readonly Bitmap steamIconTex = LoadBitmap("assets.icon_logo_steam.png");
     private static readonly Bitmap epicIconTex = LoadBitmap("assets.icon_logo_epic.png");
-    private static readonly Bitmap windowTex = LoadBitmap("assets.ui.windows.generalbg.png");
     private static readonly Bitmap logoTex = LoadBitmap("assets.ui.betterfglogo.png");
     private static readonly Icon appIcon = LoadIcon("assets.betterfg.ico");
 
@@ -81,68 +90,41 @@ public sealed partial class installerform : Form
         var stampedPath = RecordInstallerPath();
 
         Text = installerstuff.InstallerName;
-        StartPosition = FormStartPosition.CenterScreen;
-        FormBorderStyle = FormBorderStyle.FixedSingle;
-        MaximizeBox = false;
-        ClientSize = new Size(760, 500);
-        BackColor = Color.Black;
-        ForeColor = Color.White;
-        Font = new Font("Arial", 8.5f, FontStyle.Regular);
+        PanelSize = new Size(752, 526);
         Icon = appIcon;
-        DoubleBuffered = true;
-
-        shellPanel = new bfgpanel
-        {
-            Location = new Point(4, 4),
-            Size = new Size(ClientSize.Width - 8, ClientSize.Height - 8),
-            Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
-            BackTexture = windowTex,
-            Padding = new Padding(0)
-        };
-        Controls.Add(shellPanel);
+        BuildCaption(installerstuff.InstallerName, appIcon);
 
         var logoH = 50;
         var logoW = (int)(logoTex.Width * (logoH / (float)logoTex.Height));
-        var logo = new PictureBox
-        {
-            Image = logoTex,
-            SizeMode = PictureBoxSizeMode.StretchImage,
-            BackColor = Color.Transparent,
-            Location = new Point(9, 6),
-            Size = new Size(logoW, logoH)
-        };
-        shellPanel.Controls.Add(logo);
+        var logo = new DeluxCaption { Glyph = DeluxGlyph.Icon, Picture = logoTex, Location = new Point(9, 6), Size = new Size(logoW, logoH) };
+        AddContent(logo);
 
-        stepTitleLabel = new Label
+        stepTitleLabel = new DeluxLabel
         {
             Text = "Step 1 of 3 / Choose your Fall Guys",
-            Font = new Font("Arial", 11f, FontStyle.Bold),
-            AutoSize = true,
-            ForeColor = Color.White,
-            BackColor = Color.Transparent,
+            Font = DeluxArt.Font(16, true),
+            Upper = true,
             Location = new Point(9, 62)
         };
-        shellPanel.Controls.Add(stepTitleLabel);
+        AddContent(stepTitleLabel);
 
-        backButton = new bfgbutton
+        backButton = new DeluxButton
         {
             Text = "Back",
             Location = new Point(654, 28),
             Size = new Size(90, 30)
         };
         backButton.Click += (_, _) => { if (currentStep > 1) BeginFade(currentStep - 1); };
-        shellPanel.Controls.Add(backButton);
+        AddContent(backButton);
 
         var installs = GetFallGuysInstalls();
         steamPath = installs.FirstOrDefault(x => x.Store == "Steam").Path;
         epicPath = installs.FirstOrDefault(x => x.Store == "Epic").Path;
         lastBrowsedFolder = ReadLastBrowsedFolder();
 
-        gamePathBox = new TextBox { Visible = false };
         gamePathBox.TextChanged += (_, _) => RefreshInstallState();
-        shellPanel.Controls.Add(gamePathBox);
 
-        steamButton = new bfgbutton
+        steamButton = new DeluxButton
         {
             Text = "Steam",
             TextAlign = ContentAlignment.MiddleLeft,
@@ -151,10 +133,10 @@ public sealed partial class installerform : Form
             Size = new Size(300, 50)
         };
         steamButton.Click += (_, _) => ChooseAndAdvance(steamPath);
-        shellPanel.Controls.Add(steamButton);
+        AddContent(steamButton);
         step1Controls.Add(steamButton);
 
-        epicButton = new bfgbutton
+        epicButton = new DeluxButton
         {
             Text = "Epic",
             TextAlign = ContentAlignment.MiddleLeft,
@@ -163,49 +145,44 @@ public sealed partial class installerform : Form
             Size = new Size(300, 50)
         };
         epicButton.Click += (_, _) => ChooseAndAdvance(epicPath);
-        shellPanel.Controls.Add(epicButton);
+        AddContent(epicButton);
         step1Controls.Add(epicButton);
 
-        browseButton = new bfgbutton
+        browseButton = new DeluxButton
         {
             Text = "Browse",
             Location = new Point(226, 306),
             Size = new Size(300, 50)
         };
         browseButton.Click += (_, _) => BrowseGameFolder();
-        shellPanel.Controls.Add(browseButton);
+        AddContent(browseButton);
         step1Controls.Add(browseButton);
 
-        hubFolderLabel = new Label
+        hubFolderLabel = new DeluxLabel
         {
             Text = "",
-            Font = new Font("Arial", 8.25f, FontStyle.Regular),
-            AutoSize = true,
-            ForeColor = Color.FromArgb(190, 190, 190),
-            BackColor = Color.Transparent,
+            Font = DeluxArt.Font(13),
+            Dim = true,
             Location = new Point(10, 100)
         };
 
-        hubStatusLabel = new Label
+        hubStatusLabel = new DeluxLabel
         {
             Text = "checking install...",
-            Font = new Font("Arial", 12f, FontStyle.Bold),
-            AutoSize = true,
-            ForeColor = Color.White,
-            BackColor = Color.Transparent,
+            Font = DeluxArt.Font(16, true),
             Location = new Point(10, 122)
         };
 
-        installButton = new bfgbutton
+        installButton = new DeluxButton
         {
             Text = "Install",
-            Style = bfgstyle.Blue,
+            Style = DeluxStyle.Blue,
             Location = new Point(226, 196),
             Size = new Size(300, 46)
         };
         installButton.Click += (_, _) => { currentOp = bfgop.Install; BeginFade(3); };
 
-        modifyButton = new bfgbutton
+        modifyButton = new DeluxButton
         {
             Text = "Install a specific version",
             Location = new Point(226, 250),
@@ -213,7 +190,7 @@ public sealed partial class installerform : Form
         };
         modifyButton.Click += (_, _) => { currentOp = bfgop.Modify; BeginFade(3); };
 
-        uninstallButton = new bfgbutton
+        uninstallButton = new DeluxButton
         {
             Text = "Uninstall",
             Location = new Point(226, 298),
@@ -227,15 +204,10 @@ public sealed partial class installerform : Form
         step2Controls.Add(modifyButton);
         step2Controls.Add(uninstallButton);
 
-        versionCombo = new ComboBox
+        versionCombo = new DeluxCombo
         {
-            DropDownStyle = ComboBoxStyle.DropDownList,
-            FlatStyle = FlatStyle.Flat,
-            Font = new Font("Arial", 8.5f, FontStyle.Bold),
-            BackColor = Color.Black,
-            ForeColor = Color.White,
-            Location = new Point(10, 124),
-            Size = new Size(180, 24)
+            Location = new Point(10, 122),
+            Size = new Size(180, 28)
         };
         versionCombo.SelectedIndexChanged += (_, _) =>
         {
@@ -243,16 +215,16 @@ public sealed partial class installerform : Form
                 selectedRelease = availableReleases[versionCombo.SelectedIndex];
         };
 
-        opInstallButton = new bfgbutton
+        opInstallButton = new DeluxButton
         {
             Text = "Install this version",
-            Style = bfgstyle.Blue,
+            Style = DeluxStyle.Blue,
             Location = new Point(200, 122),
             Size = new Size(170, 28)
         };
         opInstallButton.Click += async (_, _) => await InstallBetterfgAsync();
 
-        openFolderButton = new bfgbutton
+        openFolderButton = new DeluxButton
         {
             Text = "Open plugins folder",
             Location = new Point(10, 160),
@@ -260,10 +232,10 @@ public sealed partial class installerform : Form
         };
         openFolderButton.Click += (_, _) => OpenPluginsFolder();
 
-        launchButton = new bfgbutton
+        launchButton = new DeluxButton
         {
             Text = "Launch Fall Guys",
-            Style = bfgstyle.Blue,
+            Style = DeluxStyle.Blue,
             Location = new Point(181, 160),
             Size = new Size(160, 28)
         };
@@ -274,55 +246,35 @@ public sealed partial class installerform : Form
         step3Controls.Add(openFolderButton);
         step3Controls.Add(launchButton);
 
-        statusLabel = new Label
+        statusLabel = new DeluxLabel
         {
             Text = "status: waiting",
-            Font = new Font("Arial", 8.25f, FontStyle.Regular),
-            ForeColor = Color.FromArgb(170, 170, 170),
-            AutoSize = true,
-            BackColor = Color.Transparent,
+            Font = DeluxArt.Font(13),
+            Dim = true,
             Location = new Point(10, 196)
         };
 
-        logBox = new TextBox
+        logBox = new DeluxLog
         {
             Location = new Point(9, 214),
-            Size = new Size(735, 244),
-            Multiline = true,
-            ScrollBars = ScrollBars.Vertical,
-            ReadOnly = true,
-            Font = new Font("Arial", 8.25f),
-            BackColor = Color.Black,
-            ForeColor = Color.White,
-            BorderStyle = BorderStyle.FixedSingle
+            Size = new Size(735, 240)
         };
 
-        progressBar = new ProgressBar
+        progressBar = new DeluxProgress
         {
-            Location = new Point(9, 463),
-            Size = new Size(735, 15),
+            Location = new Point(9, 460),
+            Size = new Size(735, 20),
             Minimum = 0,
             Maximum = 100,
-            Value = 0,
-            Style = ProgressBarStyle.Continuous
+            Value = 0
         };
 
         logControls.Add(statusLabel);
         logControls.Add(logBox);
         logControls.Add(progressBar);
 
-        shellPanel.Controls.Add(hubFolderLabel);
-        shellPanel.Controls.Add(hubStatusLabel);
-        shellPanel.Controls.Add(installButton);
-        shellPanel.Controls.Add(modifyButton);
-        shellPanel.Controls.Add(uninstallButton);
-        shellPanel.Controls.Add(versionCombo);
-        shellPanel.Controls.Add(opInstallButton);
-        shellPanel.Controls.Add(openFolderButton);
-        shellPanel.Controls.Add(launchButton);
-        shellPanel.Controls.Add(statusLabel);
-        shellPanel.Controls.Add(logBox);
-        shellPanel.Controls.Add(progressBar);
+        foreach (var w in new DeluxWidget[] { hubFolderLabel, hubStatusLabel, installButton, modifyButton, uninstallButton, versionCombo, opInstallButton, openFolderButton, launchButton, statusLabel, logBox, progressBar })
+            AddContent(w);
 
         Log($"{installerstuff.DisplayName} installer booted");
         if (stampedPath != null)
@@ -332,82 +284,12 @@ public sealed partial class installerform : Form
         Log("release page: " + installerstuff.ReleasePageUrl);
         Log($"found {installs.Count} Fall Guys install(s): steam={(steamPath != null)}, epic={(epicPath != null)}");
 
-        fadeOverlay = new fadeform
-        {
-            FormBorderStyle = FormBorderStyle.None,
-            BackColor = Color.Black,
-            ShowInTaskbar = false,
-            StartPosition = FormStartPosition.Manual,
-            Opacity = 0
-        };
-        fadeTimer = new System.Windows.Forms.Timer { Interval = 15 };
-        fadeTimer.Tick += FadeTick;
-
         ShowStep(1);
-        Shown += (_, _) => BeginFadeIn();
+        Shown += (_, _) => FadeIn();
         Shown += async (_, _) => await RefreshReleaseStateAsync();
     }
 
-    private void BeginFade(int nextStep)
-    {
-        if (fadeTimer.Enabled)
-        {
-            ShowStep(nextStep);
-            return;
-        }
-
-        fadePendingStep = nextStep;
-        fadeSwap = true;
-        fadeFull = false;
-        fadePhase2 = false;
-        fadeOverlay.Owner = this;
-        fadeOverlay.Bounds = RectangleToScreen(new Rectangle(0, 88, ClientSize.Width, ClientSize.Height - 88));
-        fadeOverlay.Opacity = 0;
-        fadeOverlay.Show();
-        fadeClock.Restart();
-        fadeTimer.Start();
-    }
-
-    private void BeginFadeIn()
-    {
-        fadeSwap = false;
-        fadeFull = true;
-        fadePhase2 = true;
-        fadeOverlay.Owner = this;
-        fadeOverlay.Bounds = RectangleToScreen(ClientRectangle);
-        fadeOverlay.Opacity = 1;
-        fadeOverlay.Show();
-        fadeClock.Restart();
-        fadeTimer.Start();
-    }
-
-    private void FadeTick(object? sender, EventArgs e)
-    {
-        fadeOverlay.Bounds = RectangleToScreen(fadeFull ? ClientRectangle : new Rectangle(0, 88, ClientSize.Width, ClientSize.Height - 88));
-        var t = fadeClock.ElapsedMilliseconds / (double)FadeMs;
-
-        if (!fadePhase2)
-        {
-            fadeOverlay.Opacity = Math.Min(1.0, t);
-            if (t >= 1.0)
-            {
-                if (fadeSwap)
-                    ShowStep(fadePendingStep);
-                fadePhase2 = true;
-                fadeClock.Restart();
-            }
-        }
-        else
-        {
-            fadeOverlay.Opacity = Math.Max(0.0, 1.0 - t);
-            if (t >= 1.0)
-            {
-                fadeTimer.Stop();
-                fadeClock.Reset();
-                fadeOverlay.Hide();
-            }
-        }
-    }
+    private void BeginFade(int nextStep) => FadeSwap(() => ShowStep(nextStep));
 
     private void ShowStep(int step)
     {
@@ -494,16 +376,16 @@ public sealed partial class installerform : Form
         ConfigLauncher(browseButton, "Browse", lastBrowsedFolder, true);
     }
 
-    private void ConfigLauncher(bfgbutton btn, string label, string? path, bool isBrowse)
+    private void ConfigLauncher(DeluxButton btn, string label, string? path, bool isBrowse)
     {
         var valid = path != null && File.Exists(Path.Combine(path, "FallGuys_client_game.exe"));
-        installTip.SetToolTip(btn, valid ? path! : "");
+        btn.Tip = valid ? path! : "";
 
         if (!valid)
         {
             btn.Text = isBrowse ? "Browse for your Fall Guys folder" : label + "  -  Fall Guys not found here";
             btn.Enabled = isBrowse;
-            btn.Style = bfgstyle.Pink;
+            btn.Style = DeluxStyle.Default;
             return;
         }
 
@@ -512,12 +394,12 @@ public sealed partial class installerform : Form
         if (installed != null)
         {
             btn.Text = $"{label}  -  {installerstuff.DisplayName} {VersionText(installed)} installed";
-            btn.Style = bfgstyle.Yellow;
+            btn.Style = DeluxStyle.Yellow;
         }
         else
         {
             btn.Text = $"{label}  -  mods not installed";
-            btn.Style = bfgstyle.Pink;
+            btn.Style = DeluxStyle.Default;
         }
     }
 
@@ -621,47 +503,5 @@ public sealed partial class installerform : Form
         return new Icon(stream);
     }
 
-    private static void DrawSliced(Graphics g, Rectangle rect, Image image, int slice)
-    {
-        if (image == null || rect.Width <= 0 || rect.Height <= 0)
-            return;
-
-        g.InterpolationMode = InterpolationMode.HighQualityBilinear;
-
-        int srcW = image.Width;
-        int srcH = image.Height;
-        int left = Math.Min(slice, srcW / 2);
-        int right = left;
-        int top = Math.Min(slice, srcH / 2);
-        int bottom = top;
-
-        int midSrcW = Math.Max(1, srcW - left - right);
-        int midSrcH = Math.Max(1, srcH - top - bottom);
-        int midDstW = Math.Max(1, rect.Width - left - right);
-        int midDstH = Math.Max(1, rect.Height - top - bottom);
-
-        DrawPart(g, image, new Rectangle(rect.Left, rect.Top, left, top), new Rectangle(0, 0, left, top));
-        DrawPart(g, image, new Rectangle(rect.Left + left, rect.Top, midDstW, top), new Rectangle(left, 0, midSrcW, top));
-        DrawPart(g, image, new Rectangle(rect.Right - right, rect.Top, right, top), new Rectangle(srcW - right, 0, right, top));
-
-        DrawPart(g, image, new Rectangle(rect.Left, rect.Top + top, left, midDstH), new Rectangle(0, top, left, midSrcH));
-        DrawPart(g, image, new Rectangle(rect.Left + left, rect.Top + top, midDstW, midDstH), new Rectangle(left, top, midSrcW, midSrcH));
-        DrawPart(g, image, new Rectangle(rect.Right - right, rect.Top + top, right, midDstH), new Rectangle(srcW - right, top, right, midSrcH));
-
-        DrawPart(g, image, new Rectangle(rect.Left, rect.Bottom - bottom, left, bottom), new Rectangle(0, srcH - bottom, left, bottom));
-        DrawPart(g, image, new Rectangle(rect.Left + left, rect.Bottom - bottom, midDstW, bottom), new Rectangle(left, srcH - bottom, midSrcW, bottom));
-        DrawPart(g, image, new Rectangle(rect.Right - right, rect.Bottom - bottom, right, bottom), new Rectangle(srcW - right, srcH - bottom, right, bottom));
-    }
-
-    private void InitializeComponent()
-    {
-    }
-
-    private static void DrawPart(Graphics g, Image image, Rectangle dest, Rectangle src)
-    {
-        if (dest.Width <= 0 || dest.Height <= 0 || src.Width <= 0 || src.Height <= 0)
-            return;
-        g.DrawImage(image, dest, src, GraphicsUnit.Pixel);
-    }
 }
 #pragma warning restore CS8981

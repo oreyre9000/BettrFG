@@ -19,25 +19,21 @@
   </PropertyGroup>
   <ItemGroup>
     <None Remove="assets\\betterfg.ico" />
-    <None Remove="assets\button_shine_pinkbg.png" />
-    <None Remove="assets\button_shine_bluebg.png" />
-    <None Remove="assets\button_shine_yellowbg.png" />
     <None Remove="assets\icon_logo_steam.png" />
     <None Remove="assets\icon_logo_epic.png" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="assets\\betterfg.ico" />
-    <EmbeddedResource Include="assets\button_shine_pinkbg.png" />
-    <EmbeddedResource Include="assets\button_shine_bluebg.png" />
-    <EmbeddedResource Include="assets\button_shine_yellowbg.png" />
     <EmbeddedResource Include="assets\icon_logo_steam.png" />
     <EmbeddedResource Include="assets\icon_logo_epic.png" />
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="..\BetterFG\assets\ui\windows\generalbg.png" Link="assets\ui\windows\generalbg.png" />
-    <EmbeddedResource Include="..\BetterFG\assets\ui\windows\generalbg_hover.png" Link="assets\ui\windows\generalbg_hover.png" />
     <EmbeddedResource Include="..\BetterFG\assets\ui\betterfglogo.png" Link="assets\ui\betterfglogo.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BetterFG.DeluxUI\BetterFG.DeluxUI.csproj" />
   </ItemGroup>
 
   <Target Name="standaloneInstallerPublish" AfterTargets="Build" Condition="'$(SkipInstallerPublish)' != 'true'">

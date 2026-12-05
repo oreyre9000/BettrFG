@@ -13,6 +13,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BetterFG.uGUI", "BetterFG.u
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BettrFGLocalizationEditor", "BettrFGLocalizationEditor\BettrFGLocalizationEditor.csproj", "{0A1B96E1-A9B1-4950-B0D4-6C664F7CFD4B}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BettrFG.DeluxUI", "BetterFG.DeluxUI\BetterFG.DeluxUI.csproj", "{4F8A2C71-9D3B-4E65-A1C0-7B5E3D9F2A68}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -61,6 +63,14 @@ Global
 		{0A1B96E1-A9B1-4950-B0D4-6C664F7CFD4B}.Release|Any CPU.Build.0 = Release|Any CPU
 		{0A1B96E1-A9B1-4950-B0D4-6C664F7CFD4B}.Release_Profiles|Any CPU.ActiveCfg = Release|Any CPU
 		{0A1B96E1-A9B1-4950-B0D4-6C664F7CFD4B}.Release_Profiles|Any CPU.Build.0 = Release|Any CPU
+		{4F8A2C71-9D3B-4E65-A1C0-7B5E3D9F2A68}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4F8A2C71-9D3B-4E65-A1C0-7B5E3D9F2A68}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4F8A2C71-9D3B-4E65-A1C0-7B5E3D9F2A68}.EarlyAccess|Any CPU.ActiveCfg = Debug|Any CPU
+		{4F8A2C71-9D3B-4E65-A1C0-7B5E3D9F2A68}.EarlyAccess|Any CPU.Build.0 = Debug|Any CPU
+		{4F8A2C71-9D3B-4E65-A1C0-7B5E3D9F2A68}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4F8A2C71-9D3B-4E65-A1C0-7B5E3D9F2A68}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4F8A2C71-9D3B-4E65-A1C0-7B5E3D9F2A68}.Release_Profiles|Any CPU.ActiveCfg = Release|Any CPU
+		{4F8A2C71-9D3B-4E65-A1C0-7B5E3D9F2A68}.Release_Profiles|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
