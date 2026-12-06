@@ -184,6 +184,7 @@ public class DeluxForm : Form
         {
             DeluxArt.Quality(pg);
             DeluxArt.Slice(pg, DeluxArt.Panel, new Rectangle(0, 0, panelW, panelH), 8);
+            DeluxArt.Slice(pg, DeluxArt.Panel, new Rectangle(0, 0, panelW, panelH), 8);
             DeluxArt.Slice(pg, DeluxArt.Outline, new Rectangle(0, 0, panelW, panelH), 8);
         }
         dirty = true;

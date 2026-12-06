@@ -19,10 +19,6 @@ public sealed partial class installerform
             if (string.IsNullOrWhiteSpace(exePath) || !exePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
                 return null;
 
-            // env var too, harmless, but the file is what the mod actually reads — env vars don't
-            // reach an already-running / steam-launched game process.
-            Environment.SetEnvironmentVariable(installerstuff.InstallerPathEnvVar, exePath, EnvironmentVariableTarget.User);
-
             var stampPath = installerstuff.InstallerPathStampFile;
             Directory.CreateDirectory(Path.GetDirectoryName(stampPath)!);
             File.WriteAllText(stampPath, exePath);

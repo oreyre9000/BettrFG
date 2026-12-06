@@ -26,6 +26,7 @@
     <EmbeddedResource Include="assets\\betterfg.ico" />
     <EmbeddedResource Include="assets\icon_logo_steam.png" />
     <EmbeddedResource Include="assets\icon_logo_epic.png" />
+    <EmbeddedResource Include="assets\news\*.png" />
   </ItemGroup>
 
   <ItemGroup>

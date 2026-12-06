@@ -14,17 +14,17 @@ namespace BetterFG.Installer
         public const string PluginFolderName = "BetterFG";
         public const string PluginDllName = "BetterFG.dll";
 
-        // The mod's update window reads this to decide whether it can relaunch the installer
-        // directly. We set it to this exe's own path every time the installer runs, so the mod
-        // only ever launches an installer the user has already opened from a known location.
-        public const string InstallerPathEnvVar = "BETTRFG_INSTALLER_PATH";
-
         // where the installer drops its own exe path so the in-game update window can relaunch it.
         // a file, not just the env var, because env vars don't reach a running/steam-launched game.
         public static string InstallerPathStampFile =>
             System.IO.Path.Combine(
                 System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData),
                 "BettrFG", "installer_path.txt");
+
+        public static string NewsOffStampFile =>
+            System.IO.Path.Combine(
+                System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData),
+                "BettrFG", "installer_news_off.txt");
 
         public static string LastFolderStampFile =>
             System.IO.Path.Combine(

@@ -19,6 +19,8 @@ public class DeluxButton : DeluxWidget
     private const float SpotGrow = 0.25f;
     private const float SpotShrink = 0.2f;
 
+    private static readonly Font glyphFont = DeluxArt.IconFont(16);
+
     private bool lastHover;
     private float spotR, spotFrom, spotT;
     private bool spotOver;
@@ -27,6 +29,7 @@ public class DeluxButton : DeluxWidget
 
     public DeluxStyle Style { get; set; } = DeluxStyle.Default;
     public Image? LeftIcon { get; set; }
+    public string IconGlyph { get; set; } = "";
     public ContentAlignment TextAlign { get; set; } = ContentAlignment.MiddleCenter;
     public bool Toggle { get; set; }
     public bool Checked { get; set; }
@@ -120,6 +123,25 @@ public class DeluxButton : DeluxWidget
             const int iconBox = 28;
             g.DrawImage(LeftIcon, new Rectangle(16, (h - iconBox) / 2, iconBox, iconBox));
             leftPad = 16 + iconBox + 10;
+        }
+        if (IconGlyph.Length > 0)
+        {
+            const int glyphBox = 18;
+            var x = leftPad;
+            if (!leftAligned)
+            {
+                var textW = Math.Min(g.MeasureString(Text, Font).Width, w - 32 - glyphBox - 8);
+                x = (int)((w - glyphBox - 8 - textW) / 2);
+            }
+            using var gf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, FormatFlags = StringFormatFlags.NoWrap };
+            DeluxArt.Text(g, IconGlyph, glyphFont, new RectangleF(x, 0, glyphBox, h), gf, ink);
+            if (!leftAligned)
+            {
+                using var tf = new StringFormat { LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap };
+                DeluxArt.Text(g, Text, Font, new RectangleF(x + glyphBox + 8, 0, w - x - glyphBox - 8 - TextRightPad, h), tf, ink);
+                return;
+            }
+            leftPad = x + glyphBox + 10;
         }
         using var sf = new StringFormat
         {

@@ -61,6 +61,7 @@ public sealed partial class installerform : DeluxForm
     private readonly DeluxButton launchButton;
     private readonly DeluxButton backButton;
     private readonly DeluxCombo versionCombo;
+    private readonly newscard news = new() { Location = new Point(212, 318), Size = new Size(328, 116) };
     private string? steamPath;
     private string? epicPath;
     private string? lastBrowsedFolder;
@@ -111,8 +112,9 @@ public sealed partial class installerform : DeluxForm
         backButton = new DeluxButton
         {
             Text = "Back",
-            Location = new Point(654, 28),
-            Size = new Size(90, 30)
+            IconGlyph = "\uE72B",
+            Location = new Point(634, 28),
+            Size = new Size(110, 30)
         };
         backButton.Click += (_, _) => { if (currentStep > 1) BeginFade(currentStep - 1); };
         AddContent(backButton);
@@ -129,7 +131,7 @@ public sealed partial class installerform : DeluxForm
             Text = "Steam",
             TextAlign = ContentAlignment.MiddleLeft,
             LeftIcon = steamIconTex,
-            Location = new Point(226, 178),
+            Location = new Point(226, 120),
             Size = new Size(300, 50)
         };
         steamButton.Click += (_, _) => ChooseAndAdvance(steamPath);
@@ -141,7 +143,7 @@ public sealed partial class installerform : DeluxForm
             Text = "Epic",
             TextAlign = ContentAlignment.MiddleLeft,
             LeftIcon = epicIconTex,
-            Location = new Point(226, 242),
+            Location = new Point(226, 184),
             Size = new Size(300, 50)
         };
         epicButton.Click += (_, _) => ChooseAndAdvance(epicPath);
@@ -151,12 +153,14 @@ public sealed partial class installerform : DeluxForm
         browseButton = new DeluxButton
         {
             Text = "Browse",
-            Location = new Point(226, 306),
+            IconGlyph = "\uE838",
+            Location = new Point(226, 248),
             Size = new Size(300, 50)
         };
         browseButton.Click += (_, _) => BrowseGameFolder();
         AddContent(browseButton);
         step1Controls.Add(browseButton);
+        AddContent(news);
 
         hubFolderLabel = new DeluxLabel
         {
@@ -176,6 +180,7 @@ public sealed partial class installerform : DeluxForm
         installButton = new DeluxButton
         {
             Text = "Install",
+            IconGlyph = "\uE896",
             Style = DeluxStyle.Blue,
             Location = new Point(226, 196),
             Size = new Size(300, 46)
@@ -185,6 +190,7 @@ public sealed partial class installerform : DeluxForm
         modifyButton = new DeluxButton
         {
             Text = "Install a specific version",
+            IconGlyph = "\uE81C",
             Location = new Point(226, 250),
             Size = new Size(300, 40)
         };
@@ -193,6 +199,7 @@ public sealed partial class installerform : DeluxForm
         uninstallButton = new DeluxButton
         {
             Text = "Uninstall",
+            IconGlyph = "\uE74D",
             Location = new Point(226, 298),
             Size = new Size(300, 40)
         };
@@ -218,6 +225,7 @@ public sealed partial class installerform : DeluxForm
         opInstallButton = new DeluxButton
         {
             Text = "Install this version",
+            IconGlyph = "\uE896",
             Style = DeluxStyle.Blue,
             Location = new Point(200, 122),
             Size = new Size(170, 28)
@@ -227,6 +235,7 @@ public sealed partial class installerform : DeluxForm
         openFolderButton = new DeluxButton
         {
             Text = "Open plugins folder",
+            IconGlyph = "\uE8B7",
             Location = new Point(10, 160),
             Size = new Size(165, 28)
         };
@@ -235,6 +244,7 @@ public sealed partial class installerform : DeluxForm
         launchButton = new DeluxButton
         {
             Text = "Launch Fall Guys",
+            IconGlyph = "\uE768",
             Style = DeluxStyle.Blue,
             Location = new Point(181, 160),
             Size = new Size(160, 28)
@@ -284,9 +294,13 @@ public sealed partial class installerform : DeluxForm
         Log("release page: " + installerstuff.ReleasePageUrl);
         Log($"found {installs.Count} Fall Guys install(s): steam={(steamPath != null)}, epic={(epicPath != null)}");
 
+        var viewer = AddContent(new newsviewer(news) { Location = Point.Empty, Size = new Size(PanelSize.Width, PanelSize.Height - TitleH), Fade = FadeSwap, SetFocus = SetFocus });
+        news.Viewer = viewer;
+
         ShowStep(1);
         Shown += (_, _) => FadeIn();
         Shown += async (_, _) => await RefreshReleaseStateAsync();
+        Shown += async (_, _) => await news.LoadAsync(http);
     }
 
     private void BeginFade(int nextStep) => FadeSwap(() => ShowStep(nextStep));
@@ -295,6 +309,7 @@ public sealed partial class installerform : DeluxForm
     {
         currentStep = step;
         foreach (var c in step1Controls) c.Visible = step == 1;
+        news.SetShown(step == 1);
         foreach (var c in step2Controls) c.Visible = step == 2;
         foreach (var c in step3Controls) c.Visible = step == 3;
         foreach (var c in logControls) c.Visible = step == 3;
