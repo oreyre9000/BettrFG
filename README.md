@@ -34,7 +34,8 @@ This repository holds the installer and source code for BettrFG, a Fall Guys Bep
 
 <div align="center">
 
-<img width="789" height="556" alt="Installer screenshot" src="https://github.com/user-attachments/assets/cc8657a0-484a-464c-acf2-cd93a29bbe94" />
+<img width="824" height="598" alt="image" src="https://github.com/user-attachments/assets/2a50d625-e066-4d1a-8544-0b852e9c0240" />
+
 
 </div>
 
